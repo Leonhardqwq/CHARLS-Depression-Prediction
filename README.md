@@ -75,6 +75,26 @@ dashboard.html     # 离线单文件看板，含阈值滑块
 
 `results.json["settings"]["finished"]` 是完成标记。`plots.py` 只接受同时存在且相互一致的 `results.json`、`points.json` 和 `plot_data.npz`，缺字段会直接报错。
 
+## 因果干预优先级分析（`causal_pipeline.py` / `causal_plots.py`）
+
+在本地准备获授权的 `data/charls.csv` 和配套的 `data/labels.csv`。第一条命令检查连续三波队列，第二条估计风险差并比较有限名额下的分配策略。将第三条命令中的 `<时间戳>` 替换为第二条命令输出的批次时间戳，即可单独绘图。
+
+```powershell
+.\.venv\Scripts\python.exe -B causal_pipeline.py --check-only
+.\.venv\Scripts\python.exe -B causal_pipeline.py --jobs 4 --draws 1000 --g-draws 300
+.\.venv\Scripts\python.exe -B causal_plots.py "runs/causal_<时间戳>"
+```
+
+每个 `runs/causal_<时间戳>/` 目录包含以下本地产物。
+
+```text
+causal_results.json    # 队列、估计量、平衡诊断、敏感性分析、亚组与政策价值
+causal_plot_data.npz   # 绘图用的数值汇总
+fig/                   # 四张群体汇总图，由 causal_plots.py 生成
+```
+
+绘图只读取同一批次的 JSON 和 NPZ。分析不保存个人 ID、逐条预测或个体坐标。原始数据、运行目录和图片均只在本地使用，禁止加入 Git。
+
 ## 团队协作（不懂 Git 直接看这里）
 
 - 完整的 Git 分支规则、AI 工作流程与隐私红线写在根目录 [AGENTS.md](AGENTS.md)。
@@ -90,10 +110,10 @@ dashboard.html     # 离线单文件看板，含阈值滑块
 
 ## 报告撰写（LaTeX）
 
-`report/main.tex` 是兼容课程 Word 模板的 IEEE Conference A4 双栏中文源文件，使用 XeLaTeX 与 BibTeX 编译。仓库根目录执行以下命令即可生成本地 `report/report.pdf`。脚本会优先使用本地 `report/fig/` 中齐全的四张群体汇总图，否则按时间倒序自动寻找最新的 `runs/<时间戳>/fig/` 完成批次。
+`report/main.tex` 是兼容课程 Word 模板的 IEEE Conference A4 双栏中文源文件，使用 XeLaTeX 与 BibTeX 编译。仓库根目录执行以下命令即可生成本地 `report/report.pdf`。脚本优先使用本地 `report/fig/` 中正文所需的完整图集，否则在 `runs/` 中按时间倒序查找匹配的已完成批次。
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\report\build.ps1
 ```
 
-清理 `report/.build/` 和本地 PDF 时可加 `-Clean`。需要指定其他批次时可使用 `-FigDir "runs/<时间戳>/fig"`。需要展示的非个体汇总图也可以放在本地 `report/fig/` 后重新编译。该目录及所有 PDF 均被忽略，不进入 Git；没有配图时，报告会自动使用文件名回退框并正常完成编译。
+清理 `report/.build/` 和本地 PDF 时可加 `-Clean`。用 `-FigDir` 指定与正文一致的配图目录，例如 `-FigDir "runs/causal_<时间戳>/fig"`。也可以把非个体汇总图放在本地 `report/fig/` 后重新编译。该目录及所有 PDF 均被忽略，不进入 Git。没有配图时，报告会显示带文件名的占位框。
