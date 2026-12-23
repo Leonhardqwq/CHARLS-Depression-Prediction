@@ -1,0 +1,187 @@
+\documentclass[conference,a4paper]{IEEEtran}
+
+% XeLaTeX 中文支持，heading=false 保留 IEEEtran 的罗马数字节标题和双栏版式。
+\usepackage[UTF8,fontset=fandol,heading=false]{ctex}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+
+% 图目录由 build.ps1 写入 report/.build/figpath.tex。没有图时保留默认相对路径。
+\newcommand{\figdir}{fig}
+\IfFileExists{.build/figpath.tex}{\input{.build/figpath.tex}}{}
+\newcommand{\placeholderfigure}[2][\columnwidth]{%
+  \fbox{%
+    \parbox[c][1.05in][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{%
+      \centering\small
+      Figure file unavailable: \texttt{\detokenize{#2}}%
+    }%
+  }%
+}
+\newcommand{\insertfigure}[2][\columnwidth]{%
+  \IfFileExists{\figdir/#2}{%
+    \includegraphics[width=#1]{\figdir/#2}%
+  }{%
+    \placeholderfigure[#1]{#2}%
+  }%
+}
+
+% 中文标签。改写为英文论文时注释掉下面四行即可恢复 IEEEtran 默认标签。
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\IEEEkeywordsname}{关键词}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+
+\title{基于八种机器学习模型的中老年人新发抑郁症状预测}
+
+% 预留不超过五名作者，定稿前补充真实姓名、学号和班级。
+\author{%
+\IEEEauthorblockN{作者一、作者二、作者三、作者四、作者五}
+\IEEEauthorblockA{清华大学工业工程系\\定稿前补充真实姓名、学号与班级}%
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本研究属于利用开放医疗数据开展的新研究，基于中国健康与养老追踪调查（CHARLS）2011—2020 年五轮数据，考察基线筛查阴性的中老年人在下一轮转为阳性的风险。17,159 名受访者贡献 38,119 条相邻波次配对记录，其中 8,529 条转阳（22.37\%）。按受访者分组进行五折交叉验证，年龄与性别基准模型的受试者工作特征曲线下面积（AUROC）为 0.577，加入自评健康后为 0.625，使用全部 166 个变量时为 0.705。经 LASSO 筛选后，八种模型中 XGBoost 的 AUROC 最高（0.711）。基线 CES-D-10 评分的平均绝对 SHAP 值居首。特异度约为 90\% 时，XGBoost 的敏感度为 30.1\%，仍会漏掉多数转阳记录。
+\end{abstract}
+
+\begin{IEEEkeywords}
+抑郁症状；CHARLS；LASSO；XGBoost；SHAP
+\end{IEEEkeywords}
+
+\section{研究背景}
+一名受访者在本次调查中未达到抑郁症状筛查阈值，到下一次调查时是否仍会保持阴性？如果随访资源有限，这一问题直接关系到如何安排后续评估。仅用同一轮问卷判别当前症状，无法回答谁会在未来转为阳性。
+
+中国健康与养老追踪调查反复记录受访者的身体健康、认知与生活状况，为研究同一人随时间发生的变化提供了条件~\cite{Zhao2014}。本文将相邻两轮调查视为一个观察区间，限定起点为筛查阴性，再考察区间终点的量表结果。
+
+本研究将特征信息与算法选择分开比较。首先固定逻辑回归算法，逐步扩展可用信息，考察模型区分能力的变化。随后固定每折的变量筛选结果，比较八种算法的风险排序、概率估计及不同随访阈值下的表现。
+
+\section{研究方法}
+\subsection{数据来源与样本筛选}
+按受访者编号和调查波次精确匹配第 $t$ 轮与第 $t+1$ 轮记录。若受访者缺席中间一轮，则不跨轮配对。原始数据形成 67,238 条相邻配对，排除任一轮量表评分缺失的 9,385 条后，剩余 57,853 条。再排除起始轮已达到阳性标准的 19,734 条，最终纳入 38,119 条。
+
+本文采用 10 项流行病学研究中心抑郁量表（CES-D-10）评估抑郁症状~\cite{Andresen1994}。起始轮得分低于 10 分、下一轮达到或超过 10 分时，记为阳性结局。这里的“新发”指相邻两轮间筛查转阳，既不要求此前从未出现过症状，也不能据此确诊抑郁症。
+
+\subsection{特征处理与模型训练}
+共纳入 166 个起始轮数值变量，剔除身份标识、访谈时间、波次、抽样权重和下一轮评分。代码中的 \texttt{cesd10} 指第 $t$ 轮基线评分（\texttt{cesd10\_t}），在判定入组资格时已经取得。即使同为筛查阴性，0 分与 9 分仍代表不同的症状水平。第 $t+1$ 轮评分 \texttt{cesd10\_next} 仅定义结局，不进入模型，因此使用基线分数不构成结局泄漏。
+
+先以逻辑回归拟合三个不经筛选的对照模型，分别使用年龄和性别、再加自评健康、全部 166 个变量。主分析采用 LASSO 逻辑回归，在全样本三折交叉验证中选定惩罚强度 $\alpha=60$，再在五个训练折内分别筛选变量。各折依次保留 90、93、88、91 和 100 个变量。
+
+在每折选定的变量上训练表~\ref{tab:model} 所列八个模型。用训练折中位数填补缺失值并添加缺失指示变量。逻辑回归、支持向量机及 K 近邻模型还对输入变量进行标准化。
+
+\subsection{内部验证与性能评价}
+对照与主分析采用相同的分层分组五折划分，确保同一受访者不跨折。汇总折外预测，以 AUROC 和平均精确率（AP）评价区分能力。对固定的折外预测按受访者进行 1,000 次配对重抽样，每次保留抽中者的所有记录，以差值的第 2.5 和 97.5 百分位数构建全特征与简单基准之差的 95\% 置信区间。
+
+模型训练未采用类别平衡权重，无需对加权引起的先验变化再做校正。以 Brier 分数评价概率误差，以决策曲线比较净获益~\cite{Vickers2006}。另在全样本上拟合 XGBoost，抽取 1,500 条记录计算 SHAP 值，并用 Boruta 补充评估变量重要性。
+
+\section{研究结果}
+\subsection{各轮筛查转阳比例}
+四个观察区间的转阳比例介于 19.14\% 与 24.73\% 之间，第三至第四轮最高（表~\ref{tab:wave}）。由于受访者构成及调查间隔可能不同，这一差异不能直接解释为年度发病风险的变化。
+
+\begin{table}[!t]
+\caption{各相邻波次的配对数及筛查转阳情况}
+\label{tab:wave}
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+波次 & 配对数 & 转阳数 & 转阳比例 \\
+\midrule
+1 至 2 & 8,160 & 1,562 & 19.14\% \\
+2 至 3 & 9,832 & 2,121 & 21.57\% \\
+3 至 4 & 10,957 & 2,710 & 24.73\% \\
+4 至 5 & 9,170 & 2,136 & 23.29\% \\
+合计 & 38,119 & 8,529 & 22.37\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{模型区分能力}
+仅用年龄和性别时，逻辑回归的 AUROC 为 0.577，加入自评健康后为 0.625，全部 166 个变量入模后为 0.705。全特征模型相对年龄和性别基准的差值为 0.128（95\% 置信区间：0.120—0.136）。
+
+\begin{figure}[!t]
+\centering
+\insertfigure[0.86\columnwidth]{roc.png}
+\caption{八种模型的 ROC 曲线}
+\label{fig:roc}
+\end{figure}
+
+\begin{figure}[!t]
+\centering
+\insertfigure[0.86\columnwidth]{pr.png}
+\caption{精确率与召回率曲线}
+\label{fig:pr}
+\end{figure}
+
+LASSO 筛选后，XGBoost 的 AUROC 为 0.711，梯度提升树为 0.710，逻辑回归为 0.707（图~\ref{fig:roc}）。三者的精确率与召回率曲线也大部分重合（图~\ref{fig:pr}）。XGBoost 的 AP 为 0.408，高于随机排序基线 0.224。
+
+\begin{table}[!t]
+\caption{八种模型的折外预测表现}
+\label{tab:model}
+\centering
+\scriptsize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+模型 & AUROC & AP & Brier & 敏感度$^{1}$ \\
+\midrule
+XGBoost & 0.711 & 0.408 & 0.156 & 30.1\% \\
+梯度提升树 & 0.710 & 0.406 & 0.157 & 29.9\% \\
+随机森林 & 0.709 & 0.405 & 0.158 & 29.1\% \\
+逻辑回归 & 0.707 & 0.405 & 0.157 & 29.6\% \\
+支持向量机 & 0.707 & 0.404 & 0.157 & 29.3\% \\
+AdaBoost & 0.697 & 0.388 & 0.162 & 27.1\% \\
+决策树 & 0.672 & 0.353 & 0.163 & 23.9\% \\
+K 近邻 & 0.639 & 0.323 & 0.167 & 21.4\% \\
+\midrule
+\multicolumn{5}{@{}l@{}}{\scriptsize $^{1}$ 特异度约为 90\% 时的敏感度。} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{概率校准与决策曲线}
+图~\ref{fig:caldca} 左侧显示，XGBoost 与逻辑回归各组的预测概率总体接近实际转阳比例。两者的 Brier 分数分别为 0.156 和 0.157。K 近邻的 Brier 分数为 0.167，在低预测风险组中，实际转阳比例高于预测值。
+
+\begin{figure*}[!t]
+\centering
+\insertfigure[0.90\textwidth]{cal_dca.png}
+\caption{八种模型的校准曲线与决策曲线}
+\label{fig:caldca}
+\end{figure*}
+
+在 20\% 的示例阈值下，XGBoost、逻辑回归及全部随访的净获益分别为 0.080、0.079 和 0.030。按该阈值折算，与全部随访相比，XGBoost 每 100 条记录约增加 5 个净真阳性当量。该结果不能直接解释为干预效果。
+
+\subsection{特征重要性}
+基线 CES-D-10 评分的平均绝对 SHAP 值为 0.3825，居首位，其后为性别、自评健康和认知总分。全样本 Boruta 分析进行 42 轮，确认 1 项（基线评分）、1 项待定（\texttt{hhcperc}）和 164 项未通过。待定项按 \texttt{ranking\_ == 2} 规则列出。Boruta 结果未用于限制八种模型的输入。
+
+\begin{figure}[!t]
+\centering
+\insertfigure[0.84\columnwidth]{shap_bar.png}
+\caption{XGBoost 平均绝对 SHAP 值前 15 位特征}
+\label{fig:shap}
+\end{figure}
+
+\section{讨论}
+从年龄和性别扩大到全部特征，逻辑回归 AUROC 提高约 0.128。相比之下，在相同的折内筛选结果上，从逻辑回归换成 XGBoost 仅提高约 0.004。在本样本中，可用信息的差异比这两种算法之间的差异更大。
+
+基线分数较高的记录往往具有正向 SHAP 值，提示模型在筛查阴性人群内部仍能利用 0 至 9 分之间的症状程度差异。由于全特征模型还增加了其他变量，不能把全部性能提升归于基线评分。后续可在同一分组中仅移除这一变量，单独估计其增量价值。
+
+本研究仅纳入连续两轮评分完整的记录，可能存在选择偏倚。各波次间隔不同，转阳比例也不宜解释为固定年限内的发病风险。配对重抽样反映固定预测结果的变异，未涵盖重新训练和调参的不确定性。
+
+此外，LASSO 惩罚强度在全样本上选择，外层验证折的信息参与了调参，内部验证结果可能偏乐观。后续应在每个训练折内独立调参，并在后续波次检验模型的稳定性。
+
+\section{研究结论}
+完整的基线信息显著改善了相对于年龄和性别基准的风险排序。八种模型中 XGBoost 的 AUROC 最高，但在约 90\% 的特异度下，每 100 条阳性记录仍有约 70 条被遗漏。现有结果不足以支持仅凭模型评分决定随访名单。
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
+

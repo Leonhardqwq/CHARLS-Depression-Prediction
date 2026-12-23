@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+# Office、PDF 及图像保持原始字节
+*.docx binary
+*.doc binary
+*.pptx binary
+*.ppt binary
+*.xlsx binary
+*.xls binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.tif binary
+*.tiff binary
+*.emf binary
+*.wmf binary

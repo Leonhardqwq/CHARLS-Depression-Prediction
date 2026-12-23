@@ -1,0 +1,124 @@
+# 仅限本地。根目录规则兼容尚未创建的路径，供 pipeline.py 启动时检查。
+/data
+/runs
+/incoming
+/submission
+
+# 历史交付件仅保留在本地，其他工作稿仍可协作。
+/writing/八模型交接稿
+
+# 为防止受试者数据误入仓库，默认忽略表格数据文件。
+# 不含个体信息的汇总结果优先用 .json 或 .md，放在 results/ 或 docs/ 下。
+*.csv
+*.csv.gz
+*.tsv
+*.dta
+*.sav
+*.sas7bdat
+*.parquet
+*.feather
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.xls
+*.xlsx
+*.xlsm
+
+# 模型与权重
+*.pkl
+*.pickle
+*.joblib
+*.pt
+*.pth
+*.onnx
+*.ubj
+
+# 压缩包
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+
+# Python 环境、缓存和构建产物
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.mpl/
+.matplotlib/
+.ipynb_checkpoints/
+
+# 临时文件、Office 锁文件和 LaTeX 编译产物
+.build/
+tmp/
+temp/
+*.tmp
+*.bak
+*.log
+~$*
+*.aux
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex*
+*.xdv
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+*.idx
+*.ilg
+*.ind
+*.thm
+*.dvi
+*.ps
+*.spl
+*.brf
+
+# 最终 PDF 也只在本地查阅或提交平台使用，不进入团队仓库。
+*.pdf
+
+# 运行产出的局部图仅在本地参与报告编译，避免含样本信息的图片误入库。
+/report/fig
+
+# 编辑器和操作系统
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 本地环境变量和密钥
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
