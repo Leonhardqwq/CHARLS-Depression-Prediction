@@ -75,11 +75,18 @@ dashboard.html     # 离线单文件看板，含阈值滑块
 
 `results.json["settings"]["finished"]` 是完成标记。`plots.py` 只接受同时存在且相互一致的 `results.json`、`points.json` 和 `plot_data.npz`，缺字段会直接报错。
 
+## 团队协作（不懂 Git 直接看这里）
+
+- 完整的 Git 分支规则、AI 工作流程与隐私红线写在根目录 [AGENTS.md](AGENTS.md)。
+- `main`（主干）与 `qiaoli/*`（负责人分支）**仅供查看，禁止直接修改或推送**；队友每次任务需基于最新 `main` 切出自己的 `<成员代号>/<简短任务>` 新分支（如 `zhangsan/report`），推送后通知负责人审查合并。
+- **把任务交给你的 AI 时，直接在开头加上下面这句话即可**（无需手敲 Git 命令）：
+  > 请先完整阅读本仓库根目录的 `AGENTS.md`，严格按其中的全分支进展检查、新建 `<成员代号>/<简短任务>` 分支和隐私红线规则，帮我完成以下任务：……
+
 ## 隐私和协作边界
 
 仓库默认检查 `data/`、`runs/`、`incoming/` 和 `submission/` 均被 `.gitignore` 忽略且没有被跟踪。数据必须是本地普通文件，不能用符号链接、联接点或嵌套仓库替代。看板、`points.json`、`plot_data.npz` 和含个体解释的结果包含逐条信息，禁止直接共享。
 
-常规代码和文档，包括 `pipeline.py`、`plots.py`、`README.md`、`requirements.txt`、`.gitignore`、`.gitattributes` 以及 `report/` 下的 `.tex`、`.bib` 和构建脚本，默认随团队 Git 协作。不得使用强制添加方式纳入被忽略的数据、运行目录、交付 PDF、局部样本图或 LaTeX 编译缓存。
+常规代码和文档，包括 `AGENTS.md`、`pipeline.py`、`plots.py`、`README.md`、`requirements.txt`、`.gitignore`、`.gitattributes` 以及 `report/` 下的 `.tex`、`.bib` 和构建脚本，默认随团队 Git 协作。不得使用强制添加方式纳入被忽略的数据、运行目录、交付 PDF、局部样本图或 LaTeX 编译缓存。
 
 ## 报告撰写（LaTeX）
 
