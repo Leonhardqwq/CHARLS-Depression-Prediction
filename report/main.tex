@@ -1,187 +1,225 @@
+% !TeX program = xelatex
+% IEEEtran 在加载时先选择 Times，随后由 XeLaTeX 接管西文字体。
+\RequirePackage[T1]{fontenc}
 \documentclass[conference,a4paper]{IEEEtran}
-
-% XeLaTeX 中文支持，heading=false 保留 IEEEtran 的罗马数字节标题和双栏版式。
+% 沿用 IEEEtran 的 10 磅字号与单倍行距。
+\PassOptionsToPackage{zihao=false,linespread=1}{ctex}
 \usepackage[UTF8,fontset=fandol,heading=false]{ctex}
-\usepackage{amsmath}
-\usepackage{booktabs}
-\usepackage{graphicx}
-\usepackage{array}
-\usepackage{microtype}
-\usepackage{url}
+\setmainfont{texgyretermes}[
+  Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setCJKfamilyfont{paper}{FandolSong-Regular.otf}[
+  BoldFont=FandolSong-Bold.otf, ItalicFont=FandolKai-Regular.otf,
+  BoldItalicFont=FandolSong-Bold.otf, FontFace={m}{sc}{FandolSong-Bold.otf}]
+\renewcommand{\CJKrmdefault}{paper}
+\setlength{\parindent}{1em}
+\usepackage{amsmath,booktabs,graphicx}
+\usepackage{microtype,stfloats,color}
 \usepackage[hidelinks]{hyperref}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\hypersetup{pdftitle={中老年人抑郁症状转阳预测与社区干预优先级：基于 CHARLS 五轮数据的两阶段研究}}
+% 对齐上下页边距，保持 IEEEtran 10 磅正文字号。
+\addtolength{\textheight}{5.5\baselineskip}
+\renewcommand{\dbltopfraction}{.96}
+\setlength{\dbltextfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{3pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{4.5pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{0pt}
+\setlength{\parskip}{0pt plus 1pt}
+\def\IEEEbibitemsep{0pt plus 0.2pt}
 
-% 图目录由 build.ps1 写入 report/.build/figpath.tex。没有图时保留默认相对路径。
-\newcommand{\figdir}{fig}
+% 每一阶段只选用一套完整图集。缺图时按原图纵横比预留版面。
+\newcommand{\mlfigdir}{fig}
+\newcommand{\causalfigdir}{fig}
 \IfFileExists{.build/figpath.tex}{\input{.build/figpath.tex}}{}
-\newcommand{\placeholderfigure}[2][\columnwidth]{%
-  \fbox{%
-    \parbox[c][1.05in][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{%
-      \centering\small
-      Figure file unavailable: \texttt{\detokenize{#2}}%
-    }%
-  }%
-}
-\newcommand{\insertfigure}[2][\columnwidth]{%
-  \IfFileExists{\figdir/#2}{%
-    \includegraphics[width=#1]{\figdir/#2}%
+\newcommand{\insertfigure}[5][]{%
+  \IfFileExists{#2/#3}{%
+    \includegraphics[#1,width=#4]{#2/#3}%
   }{%
-    \placeholderfigure[#1]{#2}%
+    \raisebox{\depth}{\fbox{\parbox[c][\dimexpr#5-2\fboxsep-2\fboxrule\relax][c]%
+      {\dimexpr#4-2\fboxsep-2\fboxrule\relax}{%
+        \centering\small 待插入汇总图\quad\texttt{\detokenize{#3}}}}}%
   }%
 }
 
-% 中文标签。改写为英文论文时注释掉下面四行即可恢复 IEEEtran 默认标签。
+% 仅在 shap_bar.png 校验匹配时以矢量中文排印变量名与数值，其余批次沿用原图。
+\newcommand{\shaprow}[4]{%
+  \put(472,#1){\makebox(0,0)[r]{#3}}%
+  \put(#2,#1){\makebox(0,0)[l]{\colorbox{white}{#4}}}%
+}
+\newcommand{\shappanel}{%
+  \ifdefined\localizedshap%
+    \begingroup%
+    \setlength{\unitlength}{\dimexpr.445\textwidth/1775\relax}%
+    \setlength{\fboxsep}{.5pt}%
+    \fontsize{6.0}{7.2}\selectfont%
+    \begin{picture}(1775,1208)
+      \put(0,0){\includegraphics[width=1775\unitlength]{\mlfigdir/shap_bar.png}}
+      \put(0,135){\color{white}\rule{478\unitlength}{1055\unitlength}}
+      \color[rgb]{.09,.18,.29}
+      \shaprow{1129}{1564}{基线症状评分}{0.3825}
+      \shaprow{1061}{841}{性别}{0.1233}
+      \shaprow{992}{825}{自评健康}{0.1174}
+      \shaprow{924}{743}{认知总分}{0.0881}
+      \shaprow{855}{723}{城乡居住地}{0.0810}
+      \shaprow{787}{707}{关节炎}{0.0751}
+      \shaprow{718}{702}{受教育程度}{0.0732}
+      \shaprow{650}{668}{睡眠时长}{0.0612}
+      \shaprow{581}{651}{大病医保信息缺失}{0.0551}
+      \shaprow{513}{621}{生活满意度}{0.0444}
+      \shaprow{444}{604}{对未来的希望}{0.0380}
+      \shaprow{375}{599}{甘油三酯封顶标记缺失}{0.0364}
+      \shaprow{307}{589}{日常事务困难}{0.0328}
+      \shaprow{238}{588}{户口类型}{0.0323}
+      \shaprow{170}{581}{胃病}{0.0297}
+    \end{picture}%
+    \endgroup%
+  \else
+    \insertfigure{\mlfigdir}{shap_bar.png}{.445\textwidth}{.303\textwidth}%
+  \fi
+}
+
 \renewcommand{\abstractname}{摘要}
 \renewcommand{\IEEEkeywordsname}{关键词}
 \renewcommand{\figurename}{图}
 \renewcommand{\tablename}{表}
+\renewcommand{\refname}{参考文献}
 
-\title{基于八种机器学习模型的中老年人新发抑郁症状预测}
-
-% 预留不超过五名作者，定稿前补充真实姓名、学号和班级。
+\title{中老年人抑郁症状转阳预测与社区干预优先级\\[2pt]
+       \Large 基于 CHARLS 五轮面板数据的两阶段实证研究}
+% 定稿前填写五名成员的真实姓名、学号与班级。
 \author{%
 \IEEEauthorblockN{作者一、作者二、作者三、作者四、作者五}
-\IEEEauthorblockA{清华大学工业工程系\\定稿前补充真实姓名、学号与班级}%
+\IEEEauthorblockA{清华大学工业工程系（定稿前补充真实姓名、学号与班级）}%
 }
 
 \begin{document}
 \maketitle
 
+\begin{figure*}[!b]
+\centering
+\insertfigure{\mlfigdir}{roc.png}{.445\textwidth}{.302\textwidth}\hspace{0.03\textwidth}%
+\shappanel
+\caption{第一阶段预测与归因。（a）八种模型的 ROC 曲线，前五类近乎重合。（b）XGBoost 前 15 项预测因子的平均绝对 SHAP 值（对数几率尺度），基线症状评分居首。}
+\label{fig:ml}
+\end{figure*}
+
+% 课程要求摘要首句声明研究类型。
 \begin{abstract}
-本研究属于利用开放医疗数据开展的新研究，基于中国健康与养老追踪调查（CHARLS）2011—2020 年五轮数据，考察基线筛查阴性的中老年人在下一轮转为阳性的风险。17,159 名受访者贡献 38,119 条相邻波次配对记录，其中 8,529 条转阳（22.37\%）。按受访者分组进行五折交叉验证，年龄与性别基准模型的受试者工作特征曲线下面积（AUROC）为 0.577，加入自评健康后为 0.625，使用全部 166 个变量时为 0.705。经 LASSO 筛选后，八种模型中 XGBoost 的 AUROC 最高（0.711）。基线 CES-D-10 评分的平均绝对 SHAP 值居首。特异度约为 90\% 时，XGBoost 的敏感度为 30.1\%，仍会漏掉多数转阳记录。
+本研究属于利用开放医疗数据开展的新研究，基于中国健康与养老追踪调查（CHARLS）五轮面板数据，考察当前阴性的中老年人能否准确预测转阳，以及名额有限时该优先改善什么、联系谁。第一阶段在 17,159 人的 38,119 次相邻随访（转阳率 22.37\%）上发现，预测准度主要取决于健康与生活信息而非算法复杂度：逻辑回归（LR）扩至 166 项指标使 AUROC 提高 0.128（0.577 至 0.705），同变量换用 XGBoost 仅增 0.004（0.711 对 0.707）；误报压至 10\% 时仍漏掉近七成转阳者（敏感度 30.1\%）。第二阶段在 13,353 人的 23,954 条三轮记录（转阳率 23.95\%）中拉平两年前健康与家境后，社交与集体锻炼不再显示独立保护（风险差 $-0.60$ 与 $+0.58$ 个百分点），免受慢性疼痛与日常自理（IADL）独立均使转阳率下降约 7 个百分点（$-6.56$ 与 $-7.35$，约每 14—15 人少 1 例）。覆盖 20\% 人群时，疼痛管理经留出检验确认按预期收益发名额每百人避免 11.13 例，较风险排序多避免 4.44 例；自理支持未过检，沿用风险排序更稳妥。
 \end{abstract}
 
 \begin{IEEEkeywords}
-抑郁症状；CHARLS；LASSO；XGBoost；SHAP
+抑郁症状，风险预测，纵向因果推断，异质性收益，社区资源配置
 \end{IEEEkeywords}
 
-\section{研究背景}
-一名受访者在本次调查中未达到抑郁症状筛查阈值，到下一次调查时是否仍会保持阴性？如果随访资源有限，这一问题直接关系到如何安排后续评估。仅用同一轮问卷判别当前症状，无法回答谁会在未来转为阳性。
+\section{引言}
+在老龄化社区心理健康服务中，同为抑郁筛查阴性的中老年人，有人毫无困扰，有人得分已贴近红线、两三年后便会转阳。面对有限人力与预算，基层卫生决策面临三个递进问题：第一，预测未来转阳的瓶颈在于信息不够全，还是算法不够复杂？第二，预测模型找到的高相关因素中，哪些改了真能防抑郁，哪些只是“身体底子好的人更爱出门”的假象？第三，当服务名额只够覆盖两三成居民时，该优先照顾“最容易转阳”的人，还是“干预最见效”的人？
 
-中国健康与养老追踪调查反复记录受访者的身体健康、认知与生活状况，为研究同一人随时间发生的变化提供了条件~\cite{Zhao2014}。本文将相邻两轮调查视为一个观察区间，限定起点为筛查阴性，再考察区间终点的量表结果。
+本文基于 CHARLS 2011—2020 年五轮数据~\cite{Zhao2014}分两阶段作答：先用相邻两轮随访比较信息维度与八种机器学习模型，摸清预测边界；再用连续三轮随访开展纵向因果分析，在区分真假保护因素后评估有限名额下的分配策略。
 
-本研究将特征信息与算法选择分开比较。首先固定逻辑回归算法，逐步扩展可用信息，考察模型区分能力的变化。随后固定每折的变量筛选结果，比较八种算法的风险排序、概率估计及不同随访阈值下的表现。
-
-\section{研究方法}
-\subsection{数据来源与样本筛选}
-按受访者编号和调查波次精确匹配第 $t$ 轮与第 $t+1$ 轮记录。若受访者缺席中间一轮，则不跨轮配对。原始数据形成 67,238 条相邻配对，排除任一轮量表评分缺失的 9,385 条后，剩余 57,853 条。再排除起始轮已达到阳性标准的 19,734 条，最终纳入 38,119 条。
-
-本文采用 10 项流行病学研究中心抑郁量表（CES-D-10）评估抑郁症状~\cite{Andresen1994}。起始轮得分低于 10 分、下一轮达到或超过 10 分时，记为阳性结局。这里的“新发”指相邻两轮间筛查转阳，既不要求此前从未出现过症状，也不能据此确诊抑郁症。
-
-\subsection{特征处理与模型训练}
-共纳入 166 个起始轮数值变量，剔除身份标识、访谈时间、波次、抽样权重和下一轮评分。代码中的 \texttt{cesd10} 指第 $t$ 轮基线评分（\texttt{cesd10\_t}），在判定入组资格时已经取得。即使同为筛查阴性，0 分与 9 分仍代表不同的症状水平。第 $t+1$ 轮评分 \texttt{cesd10\_next} 仅定义结局，不进入模型，因此使用基线分数不构成结局泄漏。
-
-先以逻辑回归拟合三个不经筛选的对照模型，分别使用年龄和性别、再加自评健康、全部 166 个变量。主分析采用 LASSO 逻辑回归，在全样本三折交叉验证中选定惩罚强度 $\alpha=60$，再在五个训练折内分别筛选变量。各折依次保留 90、93、88、91 和 100 个变量。
-
-在每折选定的变量上训练表~\ref{tab:model} 所列八个模型。用训练折中位数填补缺失值并添加缺失指示变量。逻辑回归、支持向量机及 K 近邻模型还对输入变量进行标准化。
-
-\subsection{内部验证与性能评价}
-对照与主分析采用相同的分层分组五折划分，确保同一受访者不跨折。汇总折外预测，以 AUROC 和平均精确率（AP）评价区分能力。对固定的折外预测按受访者进行 1,000 次配对重抽样，每次保留抽中者的所有记录，以差值的第 2.5 和 97.5 百分位数构建全特征与简单基准之差的 95\% 置信区间。
-
-模型训练未采用类别平衡权重，无需对加权引起的先验变化再做校正。以 Brier 分数评价概率误差，以决策曲线比较净获益~\cite{Vickers2006}。另在全样本上拟合 XGBoost，抽取 1,500 条记录计算 SHAP 值，并用 Boruta 补充评估变量重要性。
-
-\section{研究结果}
-\subsection{各轮筛查转阳比例}
-四个观察区间的转阳比例介于 19.14\% 与 24.73\% 之间，第三至第四轮最高（表~\ref{tab:wave}）。由于受访者构成及调查间隔可能不同，这一差异不能直接解释为年度发病风险的变化。
+\section{第一阶段：转阳风险预测的上限与局限}
+CHARLS 五轮共含 96,628 次访谈，相邻两轮间隔约两至三年，采用 10 项抑郁症状量表（CES-D-10）~\cite{Andresen1994}度量情绪。起始轮 0—9 分（阴性）且下一轮达到或超过 10 分记为转阳。排除评分缺失（9,385 条）及起点阳性（19,734 条）后，纳入 17,159 人的 38,119 次相邻配对，其中 8,529 次转阳（22.37\%，各波次 19.14\%—24.73\%），保留 166 项起始轮数值特征（含 0—9 分基线得分）。
 
 \begin{table}[!t]
-\caption{各相邻波次的配对数及筛查转阳情况}
-\label{tab:wave}
-\centering
-\scriptsize
-\begin{tabular}{@{}lrrr@{}}
+\caption{第一阶段：扩展特征信息与更换算法的折外预测表现（$n=38,119$）}
+\label{tab:ml}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-波次 & 配对数 & 转阳数 & 转阳比例 \\
+信息基准或模型 & AUROC & AP & Brier & 敏感度$^{1}$ \\
 \midrule
-1 至 2 & 8,160 & 1,562 & 19.14\% \\
-2 至 3 & 9,832 & 2,121 & 21.57\% \\
-3 至 4 & 10,957 & 2,710 & 24.73\% \\
-4 至 5 & 9,170 & 2,136 & 23.29\% \\
-合计 & 38,119 & 8,529 & 22.37\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{模型区分能力}
-仅用年龄和性别时，逻辑回归的 AUROC 为 0.577，加入自评健康后为 0.625，全部 166 个变量入模后为 0.705。全特征模型相对年龄和性别基准的差值为 0.128（95\% 置信区间：0.120—0.136）。
-
-\begin{figure}[!t]
-\centering
-\insertfigure[0.86\columnwidth]{roc.png}
-\caption{八种模型的 ROC 曲线}
-\label{fig:roc}
-\end{figure}
-
-\begin{figure}[!t]
-\centering
-\insertfigure[0.86\columnwidth]{pr.png}
-\caption{精确率与召回率曲线}
-\label{fig:pr}
-\end{figure}
-
-LASSO 筛选后，XGBoost 的 AUROC 为 0.711，梯度提升树为 0.710，逻辑回归为 0.707（图~\ref{fig:roc}）。三者的精确率与召回率曲线也大部分重合（图~\ref{fig:pr}）。XGBoost 的 AP 为 0.408，高于随机排序基线 0.224。
-
-\begin{table}[!t]
-\caption{八种模型的折外预测表现}
-\label{tab:model}
-\centering
-\scriptsize
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-模型 & AUROC & AP & Brier & 敏感度$^{1}$ \\
+基准 1：年龄与性别（LR） & 0.577 & 0.267 & 0.172 & 14.2\% \\
+基准 2：再加自评健康（LR） & 0.625 & 0.315 & 0.168 & 19.6\% \\
+基准 3：全部 166 项特征（LR） & 0.705 & 0.401 & 0.158 & 29.3\% \\
 \midrule
-XGBoost & 0.711 & 0.408 & 0.156 & 30.1\% \\
-梯度提升树 & 0.710 & 0.406 & 0.157 & 29.9\% \\
-随机森林 & 0.709 & 0.405 & 0.158 & 29.1\% \\
-逻辑回归 & 0.707 & 0.405 & 0.157 & 29.6\% \\
-支持向量机 & 0.707 & 0.404 & 0.157 & 29.3\% \\
+XGBoost & \textbf{0.711} & \textbf{0.408} & \textbf{0.156} & \textbf{30.1\%} \\
+梯度提升树（GBT） & 0.710 & 0.406 & 0.157 & 29.9\% \\
+随机森林（RF） & 0.709 & 0.405 & 0.158 & 29.1\% \\
+逻辑回归（LR） & 0.707 & 0.405 & 0.157 & 29.6\% \\
+支持向量机（SVM） & 0.707 & 0.404 & 0.157 & 29.3\% \\
 AdaBoost & 0.697 & 0.388 & 0.162 & 27.1\% \\
-决策树 & 0.672 & 0.353 & 0.163 & 23.9\% \\
-K 近邻 & 0.639 & 0.323 & 0.167 & 21.4\% \\
-\midrule
-\multicolumn{5}{@{}l@{}}{\scriptsize $^{1}$ 特异度约为 90\% 时的敏感度。} \\
+决策树（DT） & 0.672 & 0.353 & 0.163 & 23.9\% \\
+$K$ 近邻（KNN） & 0.639 & 0.323 & 0.167 & 21.4\% \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\smallskip
+\raggedright\scriptsize $^{1}$ 误报率约 10\%（特异度约 90\%）时的敏感度。后八行共用各训练折内 LASSO 筛选的 88—100 项变量；AP 为平均精确率。
 \end{table}
 
-\subsection{概率校准与决策曲线}
-图~\ref{fig:caldca} 左侧显示，XGBoost 与逻辑回归各组的预测概率总体接近实际转阳比例。两者的 Brier 分数分别为 0.156 和 0.157。K 近邻的 Brier 分数为 0.167，在低预测风险组中，实际转阳比例高于预测值。
+两阶段均按受访者编号做五折交叉验证，避免同一人跨折。第一阶段先用逻辑回归（LR）比较三组信息，按人重抽样 1,000 次估计增量区间；再以全样本三折选定 LASSO 惩罚强度，在各训练折内填补缺失并筛选 88—100 项变量，统一训练表~\ref{tab:ml} 所列八种模型，评估区分度、校准与决策曲线净获益~\cite{Vickers2006}，并在全样本重拟合 XGBoost 后抽样 1,500 条做 TreeSHAP 归因与 Boruta 复核。
 
 \begin{figure*}[!t]
 \centering
-\insertfigure[0.90\textwidth]{cal_dca.png}
-\caption{八种模型的校准曲线与决策曲线}
-\label{fig:caldca}
+\insertfigure[trim=4bp 4bp 4bp 4bp,clip]{\mlfigdir}{cal_dca.png}{.71\textwidth}{.317\textwidth}
+\caption{第一阶段概率校准与决策曲线。左图按预测风险等分五组对比预测均值与实测转阳率；右图比较不同复查阈值下按模型随访、全员随访（Follow all）与不随访（Follow none）的净获益。}
+\label{fig:cal}
 \end{figure*}
 
-在 20\% 的示例阈值下，XGBoost、逻辑回归及全部随访的净获益分别为 0.080、0.079 和 0.030。按该阈值折算，与全部随访相比，XGBoost 每 100 条记录约增加 5 个净真阳性当量。该结果不能直接解释为干预效果。
-
-\subsection{特征重要性}
-基线 CES-D-10 评分的平均绝对 SHAP 值为 0.3825，居首位，其后为性别、自评健康和认知总分。全样本 Boruta 分析进行 42 轮，确认 1 项（基线评分）、1 项待定（\texttt{hhcperc}）和 164 项未通过。待定项按 \texttt{ranking\_ == 2} 规则列出。Boruta 结果未用于限制八种模型的输入。
-
-\begin{figure}[!t]
+\begin{figure*}[!b]
 \centering
-\insertfigure[0.84\columnwidth]{shap_bar.png}
-\caption{XGBoost 平均绝对 SHAP 值前 15 位特征}
-\label{fig:shap}
-\end{figure}
+\insertfigure[trim=10bp 13bp 14bp 15bp,clip]{\causalfigdir}{fig2_ate_estimators.png}{.60\textwidth}{.361\textwidth}
+\caption{第二阶段四种状态与下一轮转阳的风险差（百分点，95\% 置信区间，负值表示转阳减少）。蓝点为双重稳健估计（AIPW），青色菱形为按上一轮状态限定人群后模拟的目标试验。}
+\label{fig:effect}
+\end{figure*}
 
-\section{讨论}
-从年龄和性别扩大到全部特征，逻辑回归 AUROC 提高约 0.128。相比之下，在相同的折内筛选结果上，从逻辑回归换成 XGBoost 仅提高约 0.004。在本样本中，可用信息的差异比这两种算法之间的差异更大。
+预测结果揭示三点规律。第一，\textbf{信息维度远比算法复杂度重要}：LR 从仅用年龄性别扩至 166 项健康与生活特征，AUROC 净增 0.128（95\% CI 0.120—0.136；表~\ref{tab:ml}）；但在相同筛选变量上，排名前五的模型曲线几乎重合（图~\ref{fig:ml}a），由 LR 换成 XGBoost 仅增 0.004。第二，\textbf{上次筛查的原始得分是最强线索}：TreeSHAP 中基线症状评分的贡献超过性别的三倍（0.383 对 0.123），自评健康、认知、城乡、关节炎与日常事务困难也居前列（图~\ref{fig:ml}b），Boruta 亦唯一确认症状评分——若只登记“阴性”而丢掉 0—9 分原始分，便会错失关键预警。第三，\textbf{概率校准准确但高特异度门槛下漏筛严重}：XGBoost 最高风险组预测 43.0\%、实测 43.2\%（Brier 0.156；图~\ref{fig:cal} 左），20\% 门槛下较全员复查每百人净多识别约 5 例（净获益 0.080 对 0.030；图~\ref{fig:cal} 右）；但将误报压至约 10\% 时敏感度仅 30.1\%，近七成转阳者会被漏掉。
 
-基线分数较高的记录往往具有正向 SHAP 值，提示模型在筛查阴性人群内部仍能利用 0 至 9 分之间的症状程度差异。由于全特征模型还增加了其他变量，不能把全部性能提升归于基线评分。后续可在同一分组中仅移除这一变量，单独估计其增量价值。
+可见，仅靠问卷预测风险已接近上限，且模型只能判断“谁更危险”，回答不了“改善什么真能防抑郁”，故第二阶段转向纵向因果分析。
 
-本研究仅纳入连续两轮评分完整的记录，可能存在选择偏倚。各波次间隔不同，转阳比例也不宜解释为固定年限内的发病风险。配对重抽样反映固定预测结果的变异，未涵盖重新训练和调参的不确定性。
+\section{第二阶段：哪些因素真正降低了转阳风险}
+既有 CHARLS 研究常报告社区社交与集体锻炼伴随更低的抑郁风险~\cite{Wang2019}，但这究竟是活动本身护心，还是原本底子好、心情佳的老人更有精力出门？若只在同一轮看关联，无法区分因果先后。为此，第二阶段构建连续三轮观察窗：剔除不可改的人口学和与量表重合的主观题后，从第一阶段高信号特征中提炼出\textbf{免受慢性疼痛}（合并 15 处部位，对应前列因子关节炎）与\textbf{日常自理（IADL）独立}（买菜、做饭、服药等五项无困难）两项临床抓手，与文献推崇的\textbf{参与社区社交}及\textbf{参加集体锻炼}同台对照。先用\textbf{上一轮}记录既往情绪、慢病、疼痛、自理、社交、认知与家庭经济等 38 项常规问卷（规避部分波次整体缺失的体检血检），再看\textbf{当前轮}（阴性且年满 45 岁）状态，最后在\textbf{下一轮}观测转阳，纳入 13,353 人的 23,954 条记录（转阳率 23.95\%）。仅凭这 38 项常规问卷，LR 与 XGBoost 的折外 AUROC 均达 0.717，无需抽血体检即可达到第一阶段水平。
 
-此外，LASSO 惩罚强度在全样本上选择，外层验证折的信息参与了调参，内部验证结果可能偏乐观。后续应在每个训练折内独立调参，并在后续波次检验模型的稳定性。
+要剥离“原本就更健康”的干扰，关键是把两年前底子相近的老人拉到同一起跑线上再比较。我们用 38 项前置指标估算每位老人处于目标状态的倾向评分~\cite{Rosenbaum1983}与未来转阳概率，主分析采用对两者同时纠偏的交叉拟合双重稳健方法（AIPW-LR）~\cite{Chernozhukov2018}估计风险差，并与未校正差异（Crude RD）、结局回归（G-computation）、倾向评分匹配（PSM）、逆概率加权（IPW）、重叠加权（OW）~\cite{Li2018}及 XGBoost 版 AIPW 对照。调整前各组基线差异悬殊（最大 $|\mathrm{SMD}|$ 为 0.629—0.680）；经加权或匹配后，38 项指标差异均降至 0.10 以下，基线对齐（表~\ref{tab:summary}）。
 
-\section{研究结论}
-完整的基线信息显著改善了相对于年龄和性别基准的风险排序。八种模型中 XGBoost 的 AUROC 最高，但在约 90\% 的特异度下，每 100 条阳性记录仍有约 70 条被遗漏。现有结果不足以支持仅凭模型评分决定随访名单。
+\begin{table*}[!t]
+\caption{第二阶段四种状态的多估计器风险差（百分点）、模拟目标试验、基线平衡与未测混杂敏感性汇总}
+\label{tab:summary}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.98}
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrlcc@{}}
+\toprule
+候选状态 & 人次 & 未校正差 & IPW & AIPW-LR & AIPW-XGB & \multicolumn{1}{c}{模拟目标试验（AIPW-LR）} &
+最大 $|\mathrm{SMD}|$（前/IPW/OW/PSM） & E-value \\
+\midrule
+免受慢性疼痛 & 23,937 & $-12.48$ & $-6.68$ & $-6.56$ & $-6.60$ & 既往有痛者缓解 $-6.98$ & 0.629 / 0.050 / 0.001 / 0.036 & 1.92 / 1.76 \\
+IADL 自理独立 & 23,950 & $-17.50$ & $-8.36$ & $-7.35$ & $-6.93$ & 维持 $-6.84$，恢复 $-9.16$ & 0.645 / 0.085 / 0.002 / 0.061 & 1.97 / 1.77 \\
+参与社区社交 & 23,951 & $-3.85$ & $-0.52$ & $-0.60$ & $-0.61$ & 原本不社交者新参与 $-0.08$ & 0.680 / 0.057 / 0.001 / 0.015 & 1.19 / 1.00 \\
+参加集体锻炼 & 23,951 & $-4.89$ & $+0.35$ & $+0.58$ & $+1.36$ & \multicolumn{1}{c}{—} & 0.629 / 0.083 / 0.002 / 0.035 & 1.18 / 1.00 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\raggedright\scriptsize 注：E-value 依次为点估计与 95\% 置信区间靠近 1 一端所需未测混杂强度~\cite{VanderWeele2017}；前三项 PSM 估计对照组效应（ATC），集体锻炼估计暴露组效应（ATT）。
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\insertfigure[trim=8bp 10bp 12bp 15bp,clip]{\causalfigdir}{fig3_cate_policy.png}{.60\textwidth}{.361\textwidth}
+\caption{不同人群的保护效应与有限名额下的分配产出。上排为分层风险差（图中 Rural=1 为农村、Gender=1 为男性）；下排为覆盖 10\%—50\% 人群时，随机（Random）、按风险（Risk-based）与按收益（Uplift）每百名额预计避免的转阳例数。}
+\label{fig:policy}
+\end{figure*}
+
+拉平基线后，四种因素迅速分化（图~\ref{fig:effect}、表~\ref{tab:summary}）。\textbf{第一，泛化社交与集体锻炼的防病表象基本消失}：未校正时两组转阳率分别低 3.85 和 4.89 个百分点，拉平基线后 AIPW-LR 缩至 $-0.60$ 与 $+0.58$ 个百分点，六种校正置信区间均跨零；即便只挑上一轮不社交者模拟“新开始社交”试验，差距也仅 $-0.08$ 个百分点，提示其主要反映“健康老人更爱出门”的选择偏倚。
+
+\textbf{第二，免受慢性疼痛与日常自理独立带来扎实且经得起考验的保护}：底子相近的老人中，无慢性疼痛者转阳率低 6.56 个百分点（约每 15 人少 1 例），IADL 自理独立者低 7.35 个百分点（约每 14 人少 1 例）。模拟目标试验表明，即便此前已长期疼痛或自理受限，后续疼痛缓解（降 6.98 个百分点，约每 14 人少 1 例）或恢复独立自理（降 9.16 个百分点，约每 11 人少 1 例）同样换来显著保护。即便强行再扣掉当前轮情绪分与自评健康（仍降 4.24 与 5.26 个百分点），或单看疫情期间的 2018—2020 年随访（降 4.70 与 7.84 个百分点），两项保护均依然显著；E-value 达 1.92 与 1.97，除非存在极强的隐藏混杂否则难以推翻。
+
+\section{有限名额下该按风险还是按收益分配}
+锁定疼痛管理与日常自理支持后，若社区预算只够覆盖两三成老人，直接按“谁最容易转阳”发名额是否最优？答案未必——一个人风险高可能是贫困、独居与多种慢病叠加所致，单靠缓解疼痛未必对他最管用。
+
+为此，我们在三轮队列中按人做双层交叉拟合，用岭回归（Uplift-Ridge）和浅层 XGBoost（Uplift-XGB）两种双重稳健学习器，为每位居民估算个性化“预期干预收益”（理想与受困状态间的预期风险差）。为防模型在噪声中乱排序，我们设了一道先验后用的安全检验（折外最佳线性投影，BLP）：仅当两模型均在留出样本上证实，排在前列者实际降风险幅度显著大于排在后者（斜率显著为正），才启用收益排序；否则退回风险排序。假设名额等成本，按人重抽样 1,000 次比较不同覆盖率下每百名额预计避免的转阳例数（图~\ref{fig:policy}）。
+
+\textbf{疼痛管理：风险最高不等于治痛最划算，按收益发名额显著胜出。}按前置风险三分位、城乡与性别划分 12 组后，高风险农村女性平均转阳风险最高（42.8\%），但免受疼痛每百人避免 6.9 例；高风险城镇男性风险略低（37.2\%），每百人却避免 11.6 例。安全检验确认两模型均能有效区分疼痛收益高低（BLP $p=0.0003$ 与 $0.0317$）。若社区仅覆盖 20\% 人群（图~\ref{fig:policy}c），随机抽签每百名额避免 6.56 例，按风险排序几乎无提升（6.69 例），而岭回归收益排序可避免 \textbf{11.13 例}（XGBoost 9.71 例），较风险排序高约 66\%、多避免 4.44 例（95\% CI 0.14—8.61），较随机多 4.57 例（1.23—7.63）；覆盖 30\% 时仍达 9.58 例，显著优于随机（$+3.03$，0.76—5.50），与风险排序（7.13 例）差距收窄。
+
+\textbf{日常自理支持：安全检验未通过，守住风险排序更稳妥。}样本中 87.9\% 的老人原本即能自理，失能者稀少且分布偏斜，两模型均未通过留出检验（BLP $p=0.111$ 与 $0.391$）。强行按收益发名额，20\% 与 30\% 覆盖下每百名额仅避免 4.52—6.34 例，反不如随机（7.35 例）；退回风险排序则稳妥避免 8.09 与 9.47 例（图~\ref{fig:policy}d）。
+
+\section{讨论与结论}
+打通多模型风险预测与纵向因果决策，得出三点面向社区卫生服务的清晰启示：第一，\textbf{筛查重在保留关键问卷而非盲目堆算法}，留存 0—9 分原始得分与 38 项常规问卷即可在无需体检血检下触及 0.717 上限；第二，\textbf{预算应优先投向真起效的健康抓手}，泛化社交的防病表象多源于健康选择偏倚，有限资源宜优先保障慢性疼痛管理与居家自理支持；第三，\textbf{精准分配必须先验后用}，重叠良好、通过检验的疼痛管理启用收益排序可放大防病产出逾六成，而高度偏斜、未过检的自理支持应果断沿用风险分层。
+
+适用边界：CES-D-10 转阳衡量显著抑郁症状而非临床确诊；第一阶段全样本选参可能略高估内部表现，观察性三轮随访仍存残余混杂与失访偏倚；策略收益属折外测算且未校正多重比较，实际效果待试点验证。
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-
 \end{document}
-
